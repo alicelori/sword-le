@@ -26,23 +26,22 @@ from shapely import line_interpolate_point
 from shapely.geometry import LineString
 from shapely.ops import transform
 
-
 def resample_line(
     line: LineString,
     step: float,
 ) -> LineString:
-    """
-    Resample a line geometry at regular intervals.
 
-    New vertices are inserted along the input line at a
-    constant spacing defined by step. The final vertex of
-    the original geometry is always preserved to ensure
-    that the resampled line maintains its full extent.
-    """
-    distances = np.arange(0, line.length, step)
-    distances = np.append(distances, line.length)
+    n_segments = max(1, round(line.length / step))
 
-    return LineString([line_interpolate_point(line, d).coords[0] for d in distances])
+    distances = np.linspace(
+        0,
+        line.length,
+        n_segments + 1,
+    )
+
+    return LineString(
+        [line_interpolate_point(line, d).coords[0] for d in distances]
+    )
 
 
 def reproject_geometry(
