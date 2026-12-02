@@ -232,7 +232,7 @@ def add_new_nodes_to_json(
     with json_file.open("r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["new_nodes"] = nodes_gdf[["node_id", "reach_id"]].to_dict("records")
+    data["new_node_d"] = nodes_gdf[["node_id", "reach_id"]].to_dict("records")
 
     with json_file.open("w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)

@@ -188,11 +188,11 @@ def replace_reach_geometry(
     mean_width = np.nanmean([upstream_width, downstream_width]) * 1.25
     metadata_json["replaced_reaches"][0]["mean_width"] = float(mean_width)
 
-    metadata_json["replaced_reaches"][0]["upstream_reaches"] = external_upstream
+    metadata_json["replaced_reaches"][0]["upstream_reach_id"] = external_upstream
 
-    metadata_json["replaced_reaches"][0]["downstream_reaches"] = external_downstream
+    metadata_json["replaced_reaches"][0]["downstream_reach_id"] = external_downstream
 
-    metadata_json["replaced_reaches"][0]["new_reaches"] = [
+    metadata_json["replaced_reaches"][0]["new_reach_id"] = [
         int(reach["reach_id"]) for reach in new_reaches
     ]
 
