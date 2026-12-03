@@ -19,14 +19,12 @@
 
 import argparse
 import json
-import logging
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Point
 
-logger = logging.getLogger("create_nodes")
 
 
 def build_node(

@@ -20,6 +20,7 @@
 import geopandas as gpd
 import pandas as pd
 import sword_le.geom_tool.reach_intersection as rch_int
+
 def build_replacement_priority(
     sword_gdf: gpd.GeoDataFrame,
     list_replacement: list[str],
