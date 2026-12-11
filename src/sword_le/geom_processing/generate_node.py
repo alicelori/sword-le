@@ -19,14 +19,12 @@
 
 import argparse
 import json
-import logging
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Point
 
-logger = logging.getLogger("create_nodes")
 
 
 def build_node(
@@ -139,7 +137,7 @@ def update_node_metadata(
         for item in metadata_json.get(category, []):
             for reach_info in item["replaced_reaches"]:
                 old_reach_ids.extend(int(r) for r in reach_info["old_reach_id"])
-                new_reach_ids.extend(int(r) for r in reach_info["new_reaches"])
+                new_reach_ids.extend(int(r) for r in reach_info["new_reach_id"])
 
     removed_node_ids = (
         sword_nodes_gdf[sword_nodes_gdf["reach_id"].astype(int).isin(old_reach_ids)][
@@ -157,9 +155,9 @@ def update_node_metadata(
         .tolist()
     )
 
-    metadata_json["removed_node_ids"] = removed_node_ids
+    metadata_json["old_node_id"] = removed_node_ids
 
-    metadata_json["added_node_ids"] = added_node_ids
+    metadata_json["new_node_id"] = added_node_ids
 
     return metadata_json, old_reach_ids
 
@@ -183,7 +181,7 @@ def create_nodes_from_reaches(
     ]:
         for operation in metadata_json.get(operation_type, []):
             for reach_info in operation["replaced_reaches"]:
-                reach_ids.extend(reach_info["new_reaches"])
+                reach_ids.extend(reach_info["new_reach_id"])
 
     subset = reaches_gdf[reaches_gdf["reach_id"].astype(int).isin(reach_ids)].copy()
 

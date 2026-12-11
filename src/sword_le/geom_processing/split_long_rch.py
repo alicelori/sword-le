@@ -173,12 +173,12 @@ def split_long_reaches(
         long_reach_metadata["replaced_reaches"].append(
             {
                 "old_reach_id": [int(reach_id)],
-                "upstream_reaches": (external_upstream),
-                "downstream_reaches": (external_downstream),
+                "upstream_reach_id": (external_upstream),
+                "downstream_reach_id": (external_downstream),
                 "mean_width": mean_width,
                 "upstream_point": list(upstream_point),
                 "downstream_point": list(downstream_point),
-                "new_reaches": [int(r["reach_id"]) for r in new_reaches],
+                "new_reach_id": [int(r["reach_id"]) for r in new_reaches],
             }
         )
 

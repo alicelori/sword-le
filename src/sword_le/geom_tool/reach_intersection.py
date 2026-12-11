@@ -17,8 +17,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import logging
+from sword_le import logger
 import geopandas as gpd
+from pathlib import Path
 from shapely.geometry import (
     MultiLineString,
     LineString,
@@ -52,7 +53,7 @@ def find_intersected_reaches(
         Intersected SWORD reaches.
     """
 
-    logging.info("Searching for intersected SWORD reaches")
+    logger.info("Searching for intersected SWORD reaches")
 
     replacement_union = replacement_gdf.geometry.union_all()
 
@@ -60,7 +61,7 @@ def find_intersected_reaches(
         sword_gdf.geometry.intersects(replacement_union)
     ].copy()
 
-    logging.info(
+    logger.info(
         "Found %s intersected reaches",
         len(intersected_reaches),
     )
@@ -76,13 +77,13 @@ def find_upstream_downstream_reaches(
     among intersected reaches.
     """
 
-    logging.info("Finding upstream and downstream reaches")
+    logger.info("Finding upstream and downstream reaches")
 
     upstream_reach = intersected_reaches.loc[intersected_reaches["dist_out"].idxmax()]
 
     downstream_reach = intersected_reaches.loc[intersected_reaches["dist_out"].idxmin()]
 
-    logging.info("Selected upstream and downstream reaches")
+    logger.info("Selected upstream and downstream reaches")
 
     return (
         upstream_reach,
@@ -100,7 +101,7 @@ def find_upstream_intersection_point(
     replacement network.
     """
 
-    logging.info("Searching upstream intersection point")
+    logger.info("Searching upstream intersection point")
 
     reach_geom = upstream_reach.geometry
 
@@ -128,7 +129,7 @@ def find_upstream_intersection_point(
         key=lambda p: reach_geom.project(p),
     )
 
-    logging.info(
+    logger.info(
         "Upstream intersection located at (%s, %s)",
         point.x,
         point.y,
@@ -195,7 +196,7 @@ def keep_upstream_part(
         Upstream reach segment.
     """
 
-    logging.info("Keeping upstream reach segment")
+    logger.info("Keeping upstream reach segment")
 
     geom = shape(reach["geometry"])
 
@@ -219,7 +220,7 @@ def keep_upstream_part(
         key=lambda g: g.distance(upstream_point),
     )
 
-    logging.info(
+    logger.info(
         "Upstream segment length: %s",
         result.length,
     )
@@ -249,7 +250,7 @@ def keep_downstream_part(
         Downstream reach segment.
     """
 
-    logging.info("Keeping downstream reach segment")
+    logger.info("Keeping downstream reach segment")
 
     geom = shape(reach["geometry"])
 
@@ -275,7 +276,7 @@ def keep_downstream_part(
         ),
     )
 
-    logging.info(
+    logger.info(
         "Downstream segment length: %s",
         result.length,
     )
@@ -314,7 +315,7 @@ def trim_replacement_between_points(
         Trimmed replacement network.
     """
 
-    logging.info("Trimming replacement network between intersection points")
+    logger.info("Trimming replacement network between intersection points")
 
     lines = []
 
@@ -389,7 +390,7 @@ def trim_replacement_between_points(
 
         output_lines.append(line)
 
-    logging.info(
+    logger.info(
         "Generated %s replacement line(s) after trimming",
         len(output_lines),
     )

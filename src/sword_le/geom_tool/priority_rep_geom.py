@@ -17,9 +17,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from sword_le import logger
 import geopandas as gpd
 import pandas as pd
 import sword_le.geom_tool.reach_intersection as rch_int
+
 def build_replacement_priority(
     sword_gdf: gpd.GeoDataFrame,
     list_replacement: list[str],
@@ -47,10 +49,11 @@ def build_replacement_priority(
         )
 
         if intersected_reaches.empty:
-            raise ValueError(
-                f"No intersected reaches found for "
-                f"{replacement_path}"
+            logger.warning(
+                "No intersected reaches found for %s. Skipping.",
+                replacement_path,
             )
+            continue
 
         upstream_reach, _ = (
             rch_int.find_upstream_downstream_reaches(

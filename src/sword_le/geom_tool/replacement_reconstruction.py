@@ -17,11 +17,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import logging
+from sword_le import logger
 from collections import Counter
-
+from sword_le import logger
 import geopandas as gpd
 import pandas as pd
+from pathlib import Path
 
 from shapely.geometry import (
     LineString,
@@ -100,7 +101,7 @@ def build_corrected_network(
         Corrected merged network.
     """
 
-    logging.info("Building corrected network")
+    logger.info("Building corrected network")
 
     lines = []
 
@@ -110,7 +111,7 @@ def build_corrected_network(
 
     lines.extend(explode_lines(downstream_part))
 
-    logging.info(
+    logger.info(
         "Building network from %s line elements",
         len(lines),
     )
@@ -140,7 +141,7 @@ def find_connection_points(
         Connection points.
     """
 
-    logging.info("Searching connection points")
+    logger.info("Searching connection points")
 
     lines = explode_lines(geom)
 
@@ -162,7 +163,7 @@ def find_connection_points(
 
                     break
 
-    logging.info(
+    logger.info(
         "Found %s connection point(s)",
         len(connection_points),
     )
@@ -190,7 +191,7 @@ def split_at_nodes(
         Segments generated after splitting.
     """
 
-    logging.info("Splitting network at connection points")
+    logger.info("Splitting network at connection points")
 
     nodes = find_connection_points(
         multiline,
@@ -198,7 +199,7 @@ def split_at_nodes(
     )
 
     if not nodes:
-        logging.info("No connection points found")
+        logger.info("No connection points found")
 
         if multiline.geom_type == "LineString":
             return [multiline]
@@ -221,8 +222,9 @@ def split_at_nodes(
         except Exception:
             segments.append(line)
 
-    logging.info(
+    logger.info(
         "Generated %s segments after split",
+        
         len(segments),
     )
 
@@ -258,7 +260,7 @@ def merge_non_pivot_segments(
         )
     """
 
-    logging.info("Merging non-pivot segments")
+    logger.info("Merging non-pivot segments")
 
     endpoints = []
 
@@ -293,14 +295,15 @@ def merge_non_pivot_segments(
 
     pivot_nodes = [node for node, degree in count.items() if degree > 2]
 
-    logging.info(
+    logger.info(
         "Detected %s pivot node(s)",
+        
         len(pivot_nodes),
     )
 
     merged = linemerge(MultiLineString(segments))
 
-    logging.info("Segment merging completed")
+    logger.info("Segment merging completed")
 
     return (
         merged,
