@@ -78,7 +78,13 @@ def replace_reach_geometry(
         sword_gdf,
         replacement_gdf,
     )
-
+    metadata_json = {}
+    if len(intersected_reaches) <= 1:
+        logger.error(
+            f"Expected at least 2 intersected reaches, found {len(intersected_reaches)}. Stopping replacement process."
+        )
+        return metadata_json, sword_gdf
+    
     upstream_reach, downstream_reach = rch_int.find_upstream_downstream_reaches(
         intersected_reaches,
     )
