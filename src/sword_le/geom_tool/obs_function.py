@@ -18,6 +18,7 @@
 # limitations under the License.
 
 import geopandas as gpd
+import pandas as pd
 from shapely.geometry import LineString, Point
 from shapely.ops import linemerge, substring
 
@@ -113,3 +114,67 @@ def split_segment_at_obstruction(
         )
 
     return output
+
+
+
+
+
+def update_obstruction_database(
+    gdf_reaches: gpd.GeoDataFrame,
+    gdf_obstructions: gpd.GeoDataFrame,
+    distance_threshold: float = 200,
+) -> gpd.GeoDataFrame:
+    """
+    Update the obstruction database using reaches of type 4.
+
+    A new obstruction is added at the reach centroid only if
+    no existing obstruction is within the specified distance.
+    """
+
+    gdf_obstructions = gdf_obstructions.copy()
+
+    # Ensure both GeoDataFrames use the same CRS
+    if gdf_reaches.crs != gdf_obstructions.crs:
+        gdf_reaches = gdf_reaches.to_crs(gdf_obstructions.crs)
+
+    # Select reaches of type 4
+    reaches_type4 = gdf_reaches[gdf_reaches["type"] == 4]
+
+    new_obstructions = []
+
+    for _, reach in reaches_type4.iterrows():
+
+        centroid = reach.geometry.centroid
+
+        # Check distance to existing obstructions
+        if not gdf_obstructions.empty:
+            distances = gdf_obstructions.geometry.distance(centroid)
+
+            if (distances <= distance_threshold).any():
+                continue
+
+        # Check distance to newly added obstructions
+        if any(
+            centroid.distance(point) <= distance_threshold
+            for point in new_obstructions
+        ):
+            continue
+
+        new_obstructions.append(centroid)
+
+    # Add new obstructions
+    if new_obstructions:
+        new_gdf = gpd.GeoDataFrame(
+            geometry=new_obstructions,
+            crs=gdf_obstructions.crs,
+        )
+
+        gdf_obstructions = gpd.GeoDataFrame(
+            pd.concat(
+                [gdf_obstructions, new_gdf],
+                ignore_index=True,
+            ),
+            crs=gdf_obstructions.crs,
+        )
+
+    return gdf_obstructions
