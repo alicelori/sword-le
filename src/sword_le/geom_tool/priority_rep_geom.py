@@ -49,11 +49,10 @@ def build_replacement_priority(
         )
 
         if intersected_reaches.empty:
-            logger.warning(
+            raise ValueError(
                 "No intersected reaches found for %s. Skipping.",
                 replacement_path,
             )
-            continue
 
         upstream_reach, _ = (
             rch_int.find_upstream_downstream_reaches(
